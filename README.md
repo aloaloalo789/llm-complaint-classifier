@@ -1,6 +1,3 @@
-# llm-complaint-classifier
-evaluation of LLM text classification: zero- vs. few-shot vs. TF-IDF baseline on CFPB complaints, with statistical tests, calibration and error analysis.
-
 # Can an LLM beat a classical baseline at classifying consumer complaints?
 
 A small, honest evaluation: I compared zero- and few-shot classification by a hosted LLM (Gemini 3.5 Flash Lite) with a TF-IDF + logistic regression baseline on public financial-services complaints from the CFPB, and asked whether the LLM is worth using.
@@ -57,6 +54,8 @@ No method produced an invalid category.
 | Mortgage | 0.909 | 0.950 | 0.959 |
 | Vehicle loan or lease | 0.949 | 0.959 | 0.970 |
 
+![Few-shot confusion matrix](results/confusion_llm_few.png)
+
 Few-shot helped most where the categories overlap: Checking or savings account (+0.06 over zero-shot) and Money transfer (+0.08).
 
 **Calibration.** The LLM's self-reported confidence is not reliable. Few-shot rated 283 of 300 answers at 0.9 or above; those were right 91.9% of the time, and the 15 answers rated 0.7–0.9 were right only 66.7% of the time. The baseline's predicted probabilities track its accuracy much more closely (0.9–1.0: 98.8% correct; below 0.5: 58.3%). In practice, the LLM's confidence score should not be used to route low-confidence cases to humans without recalibration.
@@ -79,7 +78,7 @@ Only about 4 of the 300 test complaints (1.3%) are clear model mistakes. Complai
 ## Conclusion
 
 - **Few-shot is worth it if the gain matters:** +4.3 points of macro-F1 over the baseline, at about 2.8 s per complaint and roughly 5× the input tokens of zero-shot.
-- **Zero-shot is not worth it here:** it costs the same latency as few-shot without a clear gain over a model that runs in a millisecond.
+- **Zero-shot is not worth it here:** it has similar latency to few-shot without a clear gain over a model that runs in a millisecond.
 - **The ceiling is the labels, not the model.** With most remaining errors being label noise or overlap, the next step is to redesign the categories (for example, a separate fintech-app category and the excluded products added back) before trying larger models.
 
 ## Limitations
@@ -101,11 +100,12 @@ Only about 4 of the 300 test complaints (1.3%) are clear model mistakes. Complai
 | `src/evaluate.py` | Metrics, paired bootstrap, calibration, confusion matrices and the error sample |
 | `results/` | `summary.md` (all result tables), a confusion matrix per method, and `error_review_labeled.csv` (the 29 reviewed errors) |
 | `run_in_colab.ipynb` | Runs every step in order on Google Colab |
+| `requirements.txt` | Python packages for running outside Colab |
 | `tests/make_fake_data.py` | Fake data for offline testing with `--mock` |
 
 ## How to run
 
-1. Download a CFPB export with narratives and put it, with this repository, in Google Drive.
+1. Download a CFPB export with narratives. Put this repository in Google Drive as `MyDrive/llm-complaint-classifier`, and the export (`CCDB_Export...`) at the top level of `MyDrive`.
 2. Add a Gemini API key named `GEMINI_API_KEY` to Colab Secrets.
 3. Open `run_in_colab.ipynb` and run the cells from top to bottom: prepare data, baseline, zero-shot, few-shot, evaluate.
 
