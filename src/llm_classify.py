@@ -110,7 +110,7 @@ def post_json(url: str, payload: dict, headers: dict | None = None, retries: int
 def call_gemini(model: str, system: str, text: str, categories: list[str]):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
-        raise SystemExit("Set GEMINI_API_KEY first (see 运行指南.md).")
+        raise SystemExit("Set GEMINI_API_KEY first (see README).")
     base = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
     schema = {
         "type": "OBJECT",
